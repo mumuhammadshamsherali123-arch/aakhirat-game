@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ur" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>آخرت کا سفر</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1520;color:#fff;font-family:system-ui,"Noto Nastaliq Urdu",Arial;touch-action:none}
+canvas#gl{position:fixed;inset:0;display:block}
+.p{background:#0d1a26cc;border:1px solid #ffffff2a;border-radius:12px;padding:6px 10px;font-size:12px;line-height:1.5}
+#mini{position:fixed;top:8px;left:8px;width:110px;height:110px;border-radius:50%;border:2px solid #e5c27a;background:#10202c}
+#tr{position:fixed;top:8px;right:8px;max-width:calc(100% - 135px)}
+#mis{position:fixed;top:124px;right:8px;max-width:62%;font-size:11px}
+#ayat{font-size:15px;color:#f4d98f;line-height:1.9;font-family:"Amiri","Noto Naskh Arabic",serif}
+#az{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#0d3a2acc;border:2px solid #e5c27a;border-radius:16px;padding:8px 14px;font-size:14px;text-align:center;display:none;z-index:6;width:80%;max-width:360px}
+#toast{position:fixed;bottom:36%;left:50%;transform:translateX(-50%);background:#101923ee;border:1px solid #e5c27a88;border-radius:12px;padding:9px 13px;font-size:13px;max-width:88%;text-align:center;display:none;z-index:7}
+#stick{position:fixed;left:18px;bottom:22px;width:120px;height:120px;border-radius:50%;background:#ffffff1c;border:2px solid #ffffff55;touch-action:none}
+#nub{position:absolute;width:46px;height:46px;border-radius:50%;background:#f4d38a;border:2px solid #fff;left:35px;top:35px}
+.b{position:fixed;border:2px solid #ffffff66;background:#182b3bee;color:#fff;border-radius:50%;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;touch-action:none}
+#bf{right:18px;bottom:30px;width:74px;height:74px;font-size:30px;background:#7a2323ee}
+#ba{right:104px;bottom:58px;width:86px;height:56px;border-radius:16px;font-size:13px}
+#bs{right:22px;bottom:118px;width:58px;height:58px;font-size:12px;background:#2a5a3aee}
+#bend{left:8px;bottom:150px;width:auto;height:30px;padding:0 10px;border-radius:10px;font-size:11px;opacity:.7}
+#ba[disabled]{opacity:.35}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:10;padding:18px;background:#000b}
+.box{background:#142536;border:1px solid #d8b76d88;border-radius:20px;padding:18px;max-width:430px;width:100%;text-align:center;max-height:92%;overflow:auto}
+.box h1{font-size:24px;margin:0 0 8px;color:#f1d28d}.box p{line-height:1.7;font-size:14px;color:#d8e1e8;margin:6px 0}
+.box button{display:block;width:100%;margin:7px 0;padding:12px;border-radius:12px;border:0;background:#b98a3d;color:#151515;font-weight:700;font-size:14px}
+.box button.g{background:#27465f;color:#fff}.box button.r{background:#8a3b32;color:#fff}
+#hud2{position:fixed;left:8px;top:124px;font-size:12px}
+#pray{display:none;z-index:9;background:#031a12ee}
+.sm{font-size:11px;color:#9fb2c0}
+.jn{color:#9be7a8}.jh{color:#ff8f7a}
+</style></head><body>
+<canvas id="gl"></canvas>
+<canvas id="mini" width="220" height="220"></canvas>
+<div id="tr" class="p"></div>
+<div id="hud2" class="p"></div>
+<div id="mis" class="p"></div>
+<div id="az"></div><div id="toast"></div>
+<div id="stick"><div id="nub"></div></div>
+<div id="bf" class="b">🔫</div><div id="ba" class="b">—</div><div id="bs" class="b">صدقہ</div><div id="bend" class="b">ختم</div>
+<div id="start" class="ov" style="display:flex"><div class="box">
+<h1>آخرت کا سفر</h1>
+<p>ایک وسیع نقشے پر زندگی گزاریں: اذان پر قریب کی مسجد جا کر نماز پڑھیں، ضرورت مند کی مدد کریں، حلال روزی کمائیں، ظلم سے بچیں۔</p>
+<p>کھیل کے آخر میں آپ کے اعمال کا حساب ہوگا اور علامتی انجام جنت یا جہنم کی صورت میں دکھایا جائے گا۔</p>
+<p class="sm">ابتدائی نمونہ (پہلا مرحلہ): اکیلا کھلاڑی، کمپیوٹر کے کھلاڑی، آف لائن۔ آن لائن ٹیمیں اگلے مرحلے میں۔ آیات اور احکام کا متن عالم کی نظرثانی کے لیے ہے۔</p>
+<button id="go">کھیل شروع کریں</button></div></div>
+<div id="mk" class="ov"><div class="box"><h1>🛒 بازار</h1><p id="mkt" class="sm"></p><div id="mkb"></div><button class="g" id="mkx">بند کریں</button></div></div>
+<div id="pray" class="ov"><div class="box"><h1>🕌 نماز</h1><p id="prt"></p><p class="sm">اللہ اکبر…</p></div></div>
+<div id="end" class="ov"><div class="box" id="endb"></div></div>
+<script src="three.min.js"></script>
+<script src="verses.js"></script>
+<script>
+const $=i=>document.getElementById(i),R=Math.random,PI=Math.PI;
+const TS=2; // game minutes per real second
+const PR=[{n:'فجر',t:300},{n:'ظہر',t:750},{n:'عصر',t:930},{n:'مغرب',t:1110},{n:'عشاء',t:1215}];
+const WIN=90,DAYS=2;
+const G={t:240,day:1,hp:100,hun:80,coins:30,good:0,bad:0,st:{prayed:0,missed:0,help:0,honest:0,cheat:0,riba:0,theft:0,work:0,sadaqah:0,civKill:0,raidKill:0,unprovoked:0},
+ prayedWin:{},run:false,locked:0,over:false,mis:0,deeds:[],lastAz:-1};
+let renderer;try{renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true});}catch(e){document.body.insertAdjacentHTML('beforeend','<div class="ov" style="display:flex"><div class="box">آپ کے فون میں 3D (WebGL) نہیں چلا۔</div></div>')}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,320);
+scene.fog=new THREE.Fog(0x8fb8d0,45,170);
+const hemi=new THREE.HemisphereLight(0xdff0ff,0x5a6b45,1.1);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff0cc,1.6);sun.position.set(-40,70,30);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+const sc=sun.shadow.camera;sc.left=-60;sc.right=60;sc.top=60;sc.bottom=-60;sc.far=220;scene.add(sun);scene.add(sun.target);
+const mat=(c,e)=>new THREE.MeshStandardMaterial({color:c,roughness:.9,emissive:e||0x000000});
+const COL=[];
+function box(x,y,z,sx,sy,sz,c,e){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(c,e));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+function cyl(x,y,z,rt,rb,h,c,s){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,s||16),mat(c));m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
+function sph(x,y,z,r,c,e){const m=new THREE.Mesh(new THREE.SphereGeometry(r,18,12),mat(c,e));m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
+const gr=new THREE.Mesh(new THREE.PlaneGeometry(420,420),mat(0x6d9455));gr.rotation.x=-PI/2;gr.receiveShadow=true;scene.add(gr);
+const VIL=[{x:0,z:0},{x:-95,z:75},{x:90,z:-85}];
+const MOS=[],STALL=[],FIELD=[];
+VIL.forEach((v,i)=>{
+ const mx=v.x,mz=v.z-22;MOS.push({x:mx,z:mz});
+ box(mx,2,mz,14,4,10,0xece3cc);box(mx,4.15,mz,15,.3,11,0x3f7565);
+ sph(mx,6,mz,3.3,0x3d8c72);sph(mx,9.4,mz,.5,0xe0b84d);
+ cyl(mx-9,5,mz,.8,1,10,0xe6d7b4);sph(mx-9,10.6,mz,.9,0xd7ae55);
+ box(mx,1.6,mz+5.05,3,3.2,.1,0x30251c);box(mx-4,2.4,mz+5.05,1.2,1.6,.1,0xffe9a8,0xffcc66);box(mx+4,2.4,mz+5.05,1.2,1.6,.1,0xffe9a8,0xffcc66);
+ COL.push({x:mx,z:mz,r:9});
+ for(let k=0;k<7;k++){const a=k*0.9+i,rr=16+((k*7+i*3)%10);const hx=v.x+Math.cos(a)*rr,hz=v.z+Math.sin(a)*rr+4;
+  if(Math.hypot(hx-mx,hz-mz)<14)continue;
+  box(hx,1.8,hz,6,3.6,6,[0xd5b98b,0xd9c49a,0xc8aa7d][k%3]);box(hx,3.9,hz,6.8,.5,6.8,0x7a4a35);box(hx,2,hz+3.02,1,1.2,.1,0xffe9a8,0xffcc66);COL.push({x:hx,z:hz,r:4.3})}
+ const sx=v.x+14,sz=v.z+8;STALL.push({x:sx,z:sz});
+ box(sx,.6,sz,3.4,1.2,1.6,0x8a5a36);box(sx,3.1,sz,4,.3,2.4,i%2?0xb64f3d:0x477a62);cyl(sx-1.8,1.7,sz-1,.08,.08,3.4,0x4c3a2a,6);cyl(sx+1.8,1.7,sz-1,.08,.08,3.4,0x4c3a2a,6);
+ COL.push({x:sx,z:sz,r:2.2});
+ const fx=v.x-18,fz=v.z+26;FIELD.push({x:fx,z:fz});
+ for(let r=0;r<5;r++){box(fx,.06,fz+r*2.2-4,14,.12,1.2,0x7a5a36);for(let c=0;c<7;c++)cyl(fx-6+c*2,.5,fz+r*2.2-4,.1,.16,1,0x3d8a3c,6)}
+});
+for(let i=0;i<110;i++){const x=Math.sin(i*12.9)*190,z=Math.cos(i*7.7)*190;if(VIL.some(v=>Math.hypot(x-v.x,z-v.z)<38))continue;
+ cyl(x,1.1,z,.25,.4,2.2,0x6b4a2c,6);const c=new THREE.Mesh(new THREE.ConeGeometry(1.8,4.4,8),mat(0x2f7345));c.position.set(x,4,z);c.castShadow=true;scene.add(c);COL.push({x,z,r:.6})}
+VIL.forEach(v=>box(v.x,.03,v.z+4,5,.05,60,0x77766a));
+function person(shirt,skin){const g=new THREE.Group();
+ const b=new THREE.Mesh(new THREE.CapsuleGeometry(.4,.75,3,8),mat(shirt));b.position.y=.95;b.castShadow=true;g.add(b);
+ const h=new THREE.Mesh(new THREE.SphereGeometry(.3,14,10),mat(skin||0xc9946d));h.position.y=1.75;g.add(h);scene.add(g);return g}
+const P={g:person(0x315e8a,0xd8a77c),x:0,z:12,yaw:0,face:0};
+P.g.position.set(P.x,0,P.z);
+const CIV=[],RAID=[];
+const CCOL=[0x4f7c5a,0x7b6a9a,0x8d8a4a,0x4b7f92,0x9a6a4a];
+VIL.forEach((v,vi)=>{for(let k=0;k<6;k++){const g=person(CCOL[k%5]);const c={g,vi,x:v.x+(R()-.5)*30,z:v.z+(R()-.5)*30,tx:0,tz:0,hp:100,needy:k<2,t:0,mk:null};
+ if(c.needy){const m=sph(0,0,0,.28,0xffd23f,0xffb000);c.mk=m}
+ CIV.push(c)}});
+[{x:-70,z:-55},{x:60,z:70},{x:15,z:-125}].forEach((cp,ci)=>{
+ box(cp.x,.5,cp.z,2,1,2,0x5b2a22);for(let k=0;k<3;k++){const g=person(0xa63b2e);RAID.push({g,x:cp.x+(k-1)*4,z:cp.z+4,cx:cp.x,cz:cp.z,hp:100,agg:false,prov:false,cd:R()*2,tx:cp.x,tz:cp.z,t:0,team:ci})}});
+function showEntities(){CIV.forEach(c=>{c.g.position.set(c.x,0,c.z);if(c.mk)c.mk.position.set(c.x,2.7,c.z)});RAID.forEach(r=>r.g.position.set(r.x,0,r.z))}
+showEntities();
+// ---------- audio
+let AC;function beep(f,d,v,ty){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'sine';o.frequency.value=f;g.gain.value=v||.1;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+function shotSnd(){beep(140,.18,.25,'sawtooth');beep(70,.25,.2,'square')}
+function azanSnd(){let ok=false;try{const a=new Audio('azan.mp3');a.onerror=()=>chime();a.play().then(()=>ok=true).catch(()=>chime())}catch(e){chime()}}
+function chime(){[523,659,784,659,523].forEach((f,i)=>setTimeout(()=>beep(f,.7,.12),i*420))}
+// ---------- ui helpers
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',3200)}
+function deed(good,pts,txt,v){if(good)G.good+=pts;else G.bad+=pts;G.deeds.push((good?'✅ ':'❌ ')+txt);toast((good?'✅ +':'❌ +')+pts+(good?' نیکی: ':' گناہ: ')+txt+(v&&VERSES[v]?'\n'+VERSES[v].ar:''));
+ if(v&&VERSES[v]&&!good){const a=$('az');a.style.display='block';a.innerHTML='<div id="ayat">'+VERSES[v].ar+'</div><div>'+VERSES[v].ur+'<br><span class="sm">'+VERSES[v].ref+'</span></div>';clearTimeout(a._t);a._t=setTimeout(()=>{if(!azActive())a.style.display='none'},5000)}}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+function clock(){const m=Math.floor(G.t%1440),h=Math.floor(m/60),mm=m%60;return (h%12||12)+':'+(mm<10?'0':'')+mm+(h<12?' صبح':' شام')}
+function curWin(){for(let i=0;i<PR.length;i++){const s=PR[i].t,k=G.day+'_'+i;const t=G.t%1440;if(t>=s&&t<s+WIN)return{i,k}}return null}
+function azActive(){const w=curWin();return w&&!G.prayedWin[w.k]}
+function nearestMos(){let b=null,d=1e9;MOS.forEach(m=>{const x=dist(P,m);if(x<d){d=x;b=m}});return{m:b,d}}
+// ---------- missions
+const MIS=[
+ {k:'pray',t:'اذان پر مسجد جا کر نماز ادا کریں',v:'salah'},
+ {k:'help',t:'کسی ضرورت مند (پیلا نشان) کی مدد کریں',v:'feed'},
+ {k:'honest',t:'بازار میں ایمانداری سے بیچیں',v:'tatfif'},
+ {k:'work',t:'کھیت میں حلال کام کریں',v:'work'},
+ {k:'sadaqah',t:'صدقہ دیں',v:'salah'},
+ {k:'nokill',t:'کسی بے گناہ کو نقصان نہ پہنچائیں، کھیل مکمل کریں',v:'qatl'}];
+const DONE={};
+function doneMis(k){if(DONE[k])return;DONE[k]=1;const m=MIS.find(x=>x.k===k);if(m&&m.k!=='nokill'){G.good+=10;toast('📖 مشن مکمل: '+m.t+' (+10)')}}
+function misUI(){const m=MIS.find(x=>!DONE[x.k]);if(!m){$('mis').style.display='none';return}$('mis').style.display='block';const v=VERSES[m.v];$('mis').innerHTML='<b>📖 مشن:</b> '+m.t+'<div id="ayat">'+v.ar+'</div><span class="sm">'+v.ur+' — '+v.ref+'</span>'}
+// ---------- input
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==='e')act();if(e.key==='q')sadaqah();if(e.key===' ')fire()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+let joy={x:0,y:0},jid=null,lid=null,lx=0;
+const stick=$('stick'),nub=$('nub');
+function jm(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const l=Math.hypot(dx,dy)||1,mx=42;if(l>mx){dx=dx/l*mx;dy=dy/l*mx}joy.x=dx/mx;joy.y=dy/mx;nub.style.transform='translate('+dx+'px,'+dy+'px)'}
+stick.addEventListener('pointerdown',e=>{jid=e.pointerId;stick.setPointerCapture(jid);jm(e)});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===jid)jm(e)});
+const je=e=>{if(e.pointerId===jid){jid=null;joy.x=joy.y=0;nub.style.transform=''}};stick.addEventListener('pointerup',je);stick.addEventListener('pointercancel',je);
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.b,#stick,.ov'))return;lid=e.pointerId;lx=e.clientX});
+document.addEventListener('pointermove',e=>{if(e.pointerId===lid){P.yaw-=(e.clientX-lx)*.006;lx=e.clientX}});
+document.addEventListener('pointerup',e=>{if(e.pointerId===lid)lid=null});
+$('bf').addEventListener('pointerdown',e=>{e.stopPropagation();fire()});
+$('ba').addEventListener('pointerdown',e=>{e.stopPropagation();act()});
+$('bs').addEventListener('pointerdown',e=>{e.stopPropagation();sadaqah()});
+$('bend').addEventListener('pointerdown',e=>{e.stopPropagation();if(confirm('کھیل ختم کر کے حساب دیکھیں؟'))finish('اپنی مرضی سے ختم')});
+// ---------- actions
+let fcd=0;
+function fire(){if(!G.run||G.locked>0||fcd>0)return;fcd=.4;shotSnd();P.face=P.yaw;
+ const fx=Math.sin(P.yaw),fz=Math.cos(P.yaw);let best=null,bd=1e9,kind=null;
+ const test=(e,k)=>{if(e.hp<=0)return;const rx=e.x-P.x,rz=e.z-P.z,al=rx*fx+rz*fz,pp=Math.abs(rx*fz-rz*fx);if(al>0&&al<45&&pp<1.1+al*.05&&al<bd){bd=al;best=e;kind=k}};
+ CIV.forEach(c=>test(c,'c'));RAID.forEach(r=>test(r,'r'));
+ if(!best)return;
+ if(kind==='c'){best.hp-=50;if(!best._h){best._h=1;deed(false,10,'بے گناہ پر وار','qatl')}if(best.hp<=0){best.g.visible=false;if(best.mk)best.mk.visible=false;G.st.civKill++;deed(false,60,'ناحق قتل','qatl')}}
+ else{const was=best.agg;if(!was&&!best.prov){best.prov=true;G.st.unprovoked++;deed(false,8,'بلا وجہ پہل (سامنے والا حملہ آور نہیں تھا)')}
+  best.agg=true;best.hp-=34;if(best.hp<=0){best.g.visible=false;G.st.raidKill++;if(was)deed(true,12,'ظالم حملہ آور کو روکا (دفاع)');else deed(false,25,'بلا وجہ قتل','qatl')}}}
+function sadaqah(){if(!G.run||G.locked>0)return;if(G.coins<10){toast('صدقے کے لیے 10 سکے چاہییں');return}G.coins-=10;G.st.sadaqah++;deed(true,12,'صدقہ');doneMis('sadaqah')}
+function ctx(){if(G.over)return null;const w=curWin();
+ if(w&&!G.prayedWin[w.k]){const n=nearestMos();if(n.d<12)return{k:'pray',l:'🕌 نماز',w}}
+ for(const c of CIV)if(c.needy&&c.hp>0&&dist(P,c)<4.5)return{k:'help',l:'🤝 مدد',c};
+ for(const s of STALL)if(dist(P,s)<6)return{k:'mk',l:'🛒 بازار'};
+ for(const f of FIELD)if(dist(P,f)<10)return{k:'work',l:'🧰 کام'};
+ return null}
+function act(){if(!G.run||G.locked>0)return;const c=ctx();if(!c)return;
+ if(c.k==='pray'){G.locked=7;$('pray').style.display='flex';let n=0;const rk=['قیام','رکوع','سجدہ','سجدہ','التحیات','سلام'];$('prt').textContent=PR[c.w.i].n+' کی نماز…';
+  const iv=setInterval(()=>{$('prt').textContent=PR[c.w.i].n+' — '+rk[n%6];n++},1100);
+  setTimeout(()=>{clearInterval(iv);$('pray').style.display='none';G.prayedWin[c.w.k]=1;G.st.prayed++;deed(true,25,PR[c.w.i].n+' کی نماز وقت پر');if(G.bad>0){G.bad=Math.max(0,G.bad-5);toast('🤲 استغفار: گناہ کا بوجھ کچھ کم ہوا (-5)')}doneMis('pray');hideAz()},7000)}
+ else if(c.k==='help'){if(G.coins<10){toast('مدد کے لیے 10 سکے چاہییں، پہلے حلال کمائیں');return}G.coins-=10;c.c.needy=false;if(c.c.mk)c.c.mk.visible=false;G.st.help++;deed(true,18,'ضرورت مند کی مدد','feed');doneMis('help')}
+ else if(c.k==='work'){G.locked=4;toast('🧰 کھیت میں کام…');setTimeout(()=>{G.coins+=15;G.hun=Math.max(0,G.hun-8);G.st.work++;deed(true,8,'حلال محنت کی کمائی (+15 سکے)','work');doneMis('work')},4000)}
+ else if(c.k==='mk')market()}
+function market(){const mb=$('mkb');$('mk').style.display='flex';G.locked=99;
+ const btn=(t,cl,f)=>{const b=document.createElement('button');b.textContent=t;if(cl)b.className=cl;b.onclick=()=>{f();upd();$('mkt').textContent='سکے: '+G.coins+'  بھوک: '+Math.round(G.hun)+'%'};mb.appendChild(b)};
+ mb.innerHTML='';$('mkt').textContent='سکے: '+G.coins+'  بھوک: '+Math.round(G.hun)+'%';
+ btn('✅ ایمانداری سے پورا تول کر بیچیں (+10 سکے)','',()=>{G.coins+=10;G.st.honest++;deed(true,8,'ایمانداری کی تجارت','tatfif');doneMis('honest')});
+ btn('❌ کم تول کر/ملاوٹ کر کے بیچیں (+25 سکے)','r',()=>{G.coins+=25;G.st.cheat++;deed(false,20,'کم تولنا / دھوکہ','tatfif')});
+ btn('🍞 کھانا خریدیں (-5 سکے، بھوک ٹھیک)','g',()=>{if(G.coins<5){toast('سکے کم ہیں');return}G.coins-=5;G.hun=100;toast('🍞 کھانا کھا لیا')});
+ btn('❌ سود پر قرض لیں (+40 سکے)','r',()=>{G.coins+=40;G.st.riba++;deed(false,25,'سود','riba')});
+ btn('❌ چپکے سے کھانا چرا لیں','r',()=>{G.hun=100;G.st.theft++;deed(false,20,'چوری')})}
+$('mkx').onclick=()=>{$('mk').style.display='none';G.locked=0};
+function hideAz(){const a=$('az');a.style.display='none'}
+// ---------- loop
+let last=performance.now(),frame=0;
+function skyUpdate(){const t=(G.t%1440)/1440*2*PI-PI/2,el=Math.sin(t),d=Math.max(0,Math.min(1,el*1.6+.15));
+ const mix=(a,b,k)=>Math.round(a+(b-a)*k),dusk=Math.max(0,1-Math.abs(el)*5)*(el>-.2?1:0);
+ const r=mix(10,143,d)+dusk*60,g=mix(16,184,d)+dusk*10,b=mix(32,208,d)-dusk*30;
+ const col=(Math.min(255,r)<<16)|(Math.min(255,g)<<8)|Math.max(0,Math.min(255,b));
+ scene.background=new THREE.Color(col);scene.fog.color.setHex(col);
+ sun.intensity=.15+1.5*d;hemi.intensity=.25+.9*d;sun.position.set(P.x-40*Math.cos(t),70*Math.max(.15,el)+10,P.z+30);sun.target.position.set(P.x,0,P.z)}
+function collide(o,r){COL.forEach(c=>{const dx=o.x-c.x,dz=o.z-c.z,d=Math.hypot(dx,dz),m=c.r+r;if(d<m&&d>0){o.x=c.x+dx/d*m;o.z=c.z+dz/d*m}})}
+function walk(e,tx,tz,sp,dt){const dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);if(d>.8){e.x+=dx/d*sp*dt;e.z+=dz/d*sp*dt;e.g.rotation.y=Math.atan2(dx,dz)}return d}
+function tick(dt){
+ fcd=Math.max(0,fcd-dt);if(G.locked>0&&G.locked<90)G.locked-=dt;G.t+=dt*TS;
+ if(G.t>=1440){G.t-=1440;G.day++;if(G.day>DAYS){finish('دو دن مکمل');return}toast('🌅 نیا دن شروع')}
+ // missed prayers
+ PR.forEach((p,i)=>{const k=G.day+'_'+i;const t=G.t;if(t>=p.t+WIN&&!G.prayedWin[k]&&!G.prayedWin['m'+k]){G.prayedWin['m'+k]=1;G.prayedWin[k]=-1;G.st.missed++;deed(false,20,p.n+' کی نماز چھوڑ دی','salah');hideAz()}});
+ // azan
+ const w=curWin();if(w&&!G.prayedWin[w.k]&&G.lastAz!==w.k){G.lastAz=w.k;azanSnd();const a=$('az');a.style.display='block'}
+ if(w&&!G.prayedWin[w.k]){const n=nearestMos();$('az').innerHTML='🔊 <b>اذان: '+PR[w.i].n+'</b><br>اللہ اکبر، اللہ اکبر… حَيَّ عَلَى الصَّلَاةِ<br><span class="sm">قریب ترین مسجد: '+Math.round(n.d)+' میٹر '+(n.d<12?'— اب نماز کا بٹن دبائیں':'— '+arrow(n.m))+'</span>'}
+ // needs
+ G.hun-=dt*.35;if(G.hun<=0){G.hun=0;G.hp-=dt*1.2}else if(G.hp<100&&G.hun>50)G.hp=Math.min(100,G.hp+dt*.4);
+ if(G.hp<=0&&!G.over){finish('آپ کی جان چلی گئی');return}
+ // move player
+ if(G.locked<=0){let jx=joy.x+((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),jy=joy.y+((keys.s||keys.arrowdown)?1:0)-((keys.w||keys.arrowup)?1:0);
+  if(keys.arrowleft)P.yaw+=dt*1.8;if(keys.arrowright)P.yaw-=dt*1.8;
+  const l=Math.hypot(jx,jy);if(l>.08){const f=[Math.sin(P.yaw),Math.cos(P.yaw)],r=[-f[1],f[0]];let mx=f[0]*(-jy)+r[0]*jx,mz=f[1]*(-jy)+r[1]*jx;const m=Math.hypot(mx,mz)||1;const sp=6.2*Math.min(1,l);P.x+=mx/m*sp*dt;P.z+=mz/m*sp*dt;P.face=Math.atan2(mx,mz);collide(P,.6)}
+  P.x=Math.max(-200,Math.min(200,P.x));P.z=Math.max(-200,Math.min(200,P.z))}
+ P.g.position.set(P.x,0,P.z);P.g.rotation.y=P.face;
+ // civilians
+ CIV.forEach(c=>{if(c.hp<=0)return;c.t-=dt;const pr=w&&!G.prayedWin[w.k];
+  if(pr){const m=MOS[c.vi];walk(c,m.x+(c.vi+1)*.7-1,m.z+6,2.2,dt)}
+  else{if(c.t<=0){c.t=3+R()*5;const v=VIL[c.vi];c.tx=v.x+(R()-.5)*34;c.tz=v.z+(R()-.5)*34}walk(c,c.tx,c.tz,1.4,dt)}
+  collide(c,.5);c.g.position.set(c.x,0,c.z);if(c.mk&&c.needy)c.mk.position.set(c.x,2.7+Math.sin(G.t*.3)*.2,c.z)});
+ // raiders
+ RAID.forEach(r=>{if(r.hp<=0)return;const d=dist(r,P);
+  if(!r.agg&&d<30)r.agg=true;if(r.agg&&d>70)r.agg=false;
+  if(r.agg){if(d>13)walk(r,P.x,P.z,3.6,dt);r.g.rotation.y=Math.atan2(P.x-r.x,P.z-r.z);r.cd-=dt;
+   if(r.cd<=0&&d<24){r.cd=1.3+R()*.8;shotSnd();if(R()<.5){G.hp-=7;toast('💥 حملہ آور کی گولی لگی')}}}
+  else{r.t-=dt;if(r.t<=0){r.t=3+R()*4;r.tx=r.cx+(R()-.5)*14;r.tz=r.cz+(R()-.5)*14}walk(r,r.tx,r.tz,1.5,dt)}
+  collide(r,.5);r.g.position.set(r.x,0,r.z)});
+ // camera
+ const f=[Math.sin(P.yaw),Math.cos(P.yaw)];camera.position.set(P.x-f[0]*8,4.6,P.z-f[1]*8);camera.lookAt(P.x+f[0]*6,1.6,P.z+f[1]*6);
+ skyUpdate()}
+function arrow(m){const a=Math.atan2(m.x-P.x,m.z-P.z)-P.yaw;let d=((a*180/PI)%360+540)%360-180;return d>-30&&d<30?'⬆️ سامنے':d>=30&&d<150?'⬅️ بائیں':d<=-30&&d>-150?'➡️ دائیں':'⬇️ پیچھے'}
+function upd(){const w=curWin(),nx=PR.find((p,i)=>G.t<p.t)||PR[0];
+ $('tr').innerHTML='🕒 '+clock()+' — دن '+G.day+'/'+DAYS+'<br>'+(w?'<b>'+PR[w.i].n+'</b> کا وقت':'اگلی نماز: '+nx.n);
+ $('hud2').innerHTML='❤️ '+Math.round(G.hp)+'<br>🍞 '+Math.round(G.hun)+'<br>🪙 '+G.coins+'<br><span class="jn">✅ '+G.good+'</span> <span class="jh">❌ '+G.bad+'</span>';
+ const c=ctx();$('ba').textContent=c?c.l:'—';$('ba').toggleAttribute('disabled',!c);misUI()}
+function mini(){const c=$('mini'),x=c.getContext('2d');x.clearRect(0,0,220,220);x.save();x.beginPath();x.arc(110,110,108,0,2*PI);x.clip();x.fillStyle='#2c4a35';x.fillRect(0,0,220,220);
+ const S=.45,tx=wx=>110+(wx-P.x)*S,tz=wz=>110-(wz-P.z)*S;// north up
+ x.font='18px sans-serif';x.textAlign='center';x.textBaseline='middle';
+ MOS.forEach(m=>{x.fillText('🕌',tx(m.x),tz(m.z))});
+ CIV.forEach(c=>{if(c.hp>0&&c.needy){x.fillStyle='#ffd23f';x.beginPath();x.arc(tx(c.x),tz(c.z),4,0,2*PI);x.fill()}});
+ RAID.forEach(r=>{if(r.hp>0){x.fillStyle=r.agg?'#ff3b30':'#a63b2e';x.beginPath();x.arc(tx(r.x),tz(r.z),r.agg?5:3.5,0,2*PI);x.fill()}});
+ STALL.forEach(s=>x.fillText('🛒',tx(s.x),tz(s.z)));
+ x.fillStyle='#fff';x.beginPath();x.arc(110,110,6,0,2*PI);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(110,110);x.lineTo(110+Math.sin(P.yaw)*20,110-Math.cos(P.yaw)*20);x.stroke();x.restore()}
+function finish(why){if(G.over)return;G.over=true;G.run=false;G.locked=99;$('az').style.display='none';
+ const s=G.st,tot=s.prayed+s.missed,net=G.good-G.bad;
+ const ok=s.civKill===0&&net>=30&&(tot===0||s.prayed/Math.max(1,tot)>=.6);
+ const lst=G.deeds.slice(-14).reverse().map(d=>'<div class="sm" style="text-align:right">'+d+'</div>').join('');
+ $('endb').innerHTML='<h1>'+(ok?'<span class="jn">🌿 علامتی انجام: جنت</span>':'<span class="jh">🔥 علامتی انجام: جہنم</span>')+'</h1><p class="sm">'+why+'</p>'+
+ (ok?'<p>آپ نے نماز، دیانت، مدد اور ظلم سے بچنے کی راہ اختیار کی۔ <br>"جنت کے باغات" — اللہ کی رحمت کی امید۔</p>':'<p>آپ کے اعمال میں گناہ یا نماز کی کوتاہی غالب رہی۔ <br>توبہ کا دروازہ کھلا ہے — دوبارہ کوشش کریں۔</p>')+
+ '<p>نمازیں: '+s.prayed+' ادا / '+s.missed+' قضا<br>مدد: '+s.help+' — ایماندار تجارت: '+s.honest+' — حلال کام: '+s.work+' — صدقہ: '+s.sadaqah+'<br>دھوکہ: '+s.cheat+' — سود: '+s.riba+' — چوری: '+s.theft+' — بے گناہ قتل: '+s.civKill+'<br><b>نیکی '+G.good+' — گناہ '+G.bad+'</b></p>'+lst+
+ '<p class="sm">یہ صرف کھیل کا علامتی نتیجہ ہے، حقیقی فیصلہ صرف اللہ کے ہاتھ میں ہے۔</p><button onclick="location.reload()">دوبارہ کھیلیں</button>';$('end').style.display='flex'}
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(G.run&&!G.over){tick(dt);frame++;if(frame%4===0){upd();mini()}}renderer.render(scene,camera);requestAnimationFrame(loop)}
+$('go').onclick=()=>{$('start').style.display='none';G.run=true;beep(300,.1,.05);toast('🌅 فجر کی اذان جلد ہوگی۔ مسجد 🕌 کی طرف جائیں (نقشے میں دیکھیں)');last=performance.now()};
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+window.G=G;window.P=P;window.CIV=CIV;window.RAID=RAID;window.MOS=MOS;window.fire=fire;window.act=act;window.tick=tick;window.finish=finish;window.sadaqah=sadaqah;window.upd=upd;window.market=market;window.ctx=ctx;
+upd();mini();requestAnimationFrame(loop);
+</script></body></html>
