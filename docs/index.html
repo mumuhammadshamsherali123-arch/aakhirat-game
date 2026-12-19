@@ -12,7 +12,7 @@ canvas#gl{position:fixed;inset:0;display:block}
 #mis{position:fixed;top:124px;right:8px;max-width:62%;font-size:11px}
 #ayat{font-size:15px;color:#f4d98f;line-height:1.9;font-family:"Amiri","Noto Naskh Arabic",serif}
 #az{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#0d3a2acc;border:2px solid #e5c27a;border-radius:16px;padding:8px 14px;font-size:14px;text-align:center;display:none;z-index:6;width:80%;max-width:360px}
-#toast{position:fixed;bottom:36%;left:50%;transform:translateX(-50%);background:#101923ee;border:1px solid #e5c27a88;border-radius:12px;padding:9px 13px;font-size:13px;max-width:88%;text-align:center;display:none;z-index:7}
+#toast{position:fixed;bottom:36%;left:50%;transform:translateX(-50%);background:#101923ee;border:1px solid #e5c27a88;border-radius:12px;padding:9px 13px;font-size:13px;max-width:88%;text-align:center;display:none;z-index:7;white-space:pre-line}
 #stick{position:fixed;left:18px;bottom:22px;width:120px;height:120px;border-radius:50%;background:#ffffff1c;border:2px solid #ffffff55;touch-action:none}
 #nub{position:absolute;width:46px;height:46px;border-radius:50%;background:#f4d38a;border:2px solid #fff;left:35px;top:35px}
 .b{position:fixed;border:2px solid #ffffff66;background:#182b3bee;color:#fff;border-radius:50%;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;touch-action:none}
@@ -27,7 +27,7 @@ canvas#gl{position:fixed;inset:0;display:block}
 .box button{display:block;width:100%;margin:7px 0;padding:12px;border-radius:12px;border:0;background:#b98a3d;color:#151515;font-weight:700;font-size:14px}
 .box button.g{background:#27465f;color:#fff}.box button.r{background:#8a3b32;color:#fff}
 #hud2{position:fixed;left:8px;top:124px;font-size:12px}
-#pray{display:none;z-index:9;background:#031a12ee}
+#pray{position:fixed;top:60px;left:50%;transform:translateX(-50%);display:none;z-index:9;background:#031a12ee;border:2px solid #e5c27a;border-radius:14px;padding:8px 18px;text-align:center;pointer-events:none}
 .sm{font-size:11px;color:#9fb2c0}
 .jn{color:#9be7a8}.jh{color:#ff8f7a}
 </style></head><body>
@@ -37,91 +37,165 @@ canvas#gl{position:fixed;inset:0;display:block}
 <div id="hud2" class="p"></div>
 <div id="mis" class="p"></div>
 <div id="az"></div><div id="toast"></div>
+<div id="pray"><b id="prt"></b></div>
 <div id="stick"><div id="nub"></div></div>
 <div id="bf" class="b">🔫</div><div id="ba" class="b">—</div><div id="bs" class="b">صدقہ</div><div id="bend" class="b">ختم</div>
 <div id="start" class="ov" style="display:flex"><div class="box">
 <h1>آخرت کا سفر</h1>
-<p>ایک وسیع نقشے پر زندگی گزاریں: اذان پر قریب کی مسجد جا کر نماز پڑھیں، ضرورت مند کی مدد کریں، حلال روزی کمائیں، ظلم سے بچیں۔</p>
-<p>کھیل کے آخر میں آپ کے اعمال کا حساب ہوگا اور علامتی انجام جنت یا جہنم کی صورت میں دکھایا جائے گا۔</p>
-<p class="sm">ابتدائی نمونہ (پہلا مرحلہ): اکیلا کھلاڑی، کمپیوٹر کے کھلاڑی، آف لائن۔ آن لائن ٹیمیں اگلے مرحلے میں۔ آیات اور احکام کا متن عالم کی نظرثانی کے لیے ہے۔</p>
+<p>ایک بڑے صحرائی نقشے پر زندگی گزاریں۔ نقشے کے بیچ میں عظیم الشان مسجد ہے۔ اذان پر مسجد پہنچ کر جماعت کے ساتھ نماز پڑھیں (قیام، رکوع، سجدہ نظر آئیں گے)، ضرورت مند کی مدد کریں، حلال روزی کمائیں، ظلم سے بچیں۔</p>
+<p>کھیل کے آخر میں اعمال کا حساب ہوگا اور علامتی انجام جنت یا جہنم کی صورت میں دکھایا جائے گا۔</p>
+<p class="sm">ابتدائی نمونہ: اکیلا کھلاڑی، کمپیوٹر کے کھلاڑی، آف لائن۔ آن لائن ٹیمیں اگلے مرحلے میں۔ آیات اور احکام کا متن عالم کی نظرثانی کے لیے ہے۔</p>
 <button id="go">کھیل شروع کریں</button></div></div>
 <div id="mk" class="ov"><div class="box"><h1>🛒 بازار</h1><p id="mkt" class="sm"></p><div id="mkb"></div><button class="g" id="mkx">بند کریں</button></div></div>
-<div id="pray" class="ov"><div class="box"><h1>🕌 نماز</h1><p id="prt"></p><p class="sm">اللہ اکبر…</p></div></div>
 <div id="end" class="ov"><div class="box" id="endb"></div></div>
 <script src="three.min.js"></script>
 <script src="verses.js"></script>
+<script src="poses.js"></script>
 <script>
 const $=i=>document.getElementById(i),R=Math.random,PI=Math.PI;
-const TS=2; // game minutes per real second
-const PR=[{n:'فجر',t:300},{n:'ظہر',t:750},{n:'عصر',t:930},{n:'مغرب',t:1110},{n:'عشاء',t:1215}];
-const WIN=90,DAYS=2;
+const TS=2;
+const PR=[{n:'فجر',t:300},{n:'ظہر',t:750},{n:'عصر',t:930},{n:'مغرب',t:1110},{n:'عشاء',t:1290}];
+const WIN=140,DAYS=2;
 const G={t:240,day:1,hp:100,hun:80,coins:30,good:0,bad:0,st:{prayed:0,missed:0,help:0,honest:0,cheat:0,riba:0,theft:0,work:0,sadaqah:0,civKill:0,raidKill:0,unprovoked:0},
- prayedWin:{},run:false,locked:0,over:false,mis:0,deeds:[],lastAz:-1};
+ prayedWin:{},run:false,locked:0,over:false,deeds:[],lastAz:-1,praying:null,prayT:0};
 let renderer;try{renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true});}catch(e){document.body.insertAdjacentHTML('beforeend','<div class="ov" style="display:flex"><div class="box">آپ کے فون میں 3D (WebGL) نہیں چلا۔</div></div>')}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;
-const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,320);
-scene.fog=new THREE.Fog(0x8fb8d0,45,170);
-const hemi=new THREE.HemisphereLight(0xdff0ff,0x5a6b45,1.1);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff0cc,1.6);sun.position.set(-40,70,30);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
-const sc=sun.shadow.camera;sc.left=-60;sc.right=60;sc.top=60;sc.bottom=-60;sc.far=220;scene.add(sun);scene.add(sun.target);
-const mat=(c,e)=>new THREE.MeshStandardMaterial({color:c,roughness:.9,emissive:e||0x000000});
-const COL=[];
-function box(x,y,z,sx,sy,sz,c,e){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(c,e));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
-function cyl(x,y,z,rt,rb,h,c,s){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,s||16),mat(c));m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,700);
+scene.fog=new THREE.Fog(0xd8c9a0,60,330);
+const hemi=new THREE.HemisphereLight(0xdff0ff,0x8a7a55,1.0);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff0cc,2.0);sun.position.set(-40,70,30);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+const sc=sun.shadow.camera;sc.left=-45;sc.right=45;sc.top=45;sc.bottom=-45;sc.far=220;scene.add(sun);scene.add(sun.target);
+const inLight=new THREE.PointLight(0xffe2a8,.8,42);inLight.position.set(0,7,0);scene.add(inLight);
+// ---------- textures
+function tex(w,h,draw,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.encoding=THREE.sRGBEncoding;return t}
+function speckle(x,w,h,n,cols,s){for(let i=0;i<n;i++){x.fillStyle=cols[(Math.random()*cols.length)|0];x.fillRect(Math.random()*w,Math.random()*h,s||2,s||2)}}
+const TX={
+ sand:tex(256,256,(x,w,h)=>{x.fillStyle='#c8a868';x.fillRect(0,0,w,h);speckle(x,w,h,2600,['#b9985a','#d8bb7c','#a98a50','#e0c58a'],2)},90,90),
+ plaster:tex(128,128,(x,w,h)=>{x.fillStyle='#e8dcc0';x.fillRect(0,0,w,h);speckle(x,w,h,900,['#d9cba8','#f2e9d2','#cfc09a'],2)},6,3),
+ brick:tex(128,128,(x,w,h)=>{x.fillStyle='#b5875f';x.fillRect(0,0,w,h);x.strokeStyle='#8a6444';x.lineWidth=2;for(let r=0;r<8;r++){const y=r*16;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();for(let c=(r%2)*16;c<w;c+=32){x.beginPath();x.moveTo(c,y);x.lineTo(c,y+16);x.stroke()}}speckle(x,w,h,300,['#c4966b','#a47750'],3)},3,2),
+ tile:tex(128,128,(x,w,h)=>{x.fillStyle='#e9e2cf';x.fillRect(0,0,w,h);x.strokeStyle='#b9a98a';x.lineWidth=2;x.strokeRect(1,1,w-2,h-2);x.strokeStyle='#2c6f73';x.beginPath();x.arc(64,64,40,0,7);x.stroke();x.beginPath();x.moveTo(64,20);x.lineTo(108,64);x.lineTo(64,108);x.lineTo(20,64);x.closePath();x.stroke()},22,16),
+ carpet:tex(128,128,(x,w,h)=>{x.fillStyle='#1f5a45';x.fillRect(0,0,w,h);x.fillStyle='#e8d9a0';for(let i=0;i<4;i++)x.fillRect(0,i*32+2,w,3);x.fillStyle='#8f2d2d';x.fillRect(0,0,w,4);speckle(x,w,h,500,['#256a52','#194a38'],2)},9,6),
+ field:tex(128,128,(x,w,h)=>{x.fillStyle='#5a4426';x.fillRect(0,0,w,h);for(let i=0;i<8;i++){x.fillStyle=i%2?'#3f7d34':'#4f9640';x.fillRect(0,i*16+3,w,9)}},6,6),
+ dome:tex(128,128,(x,w,h)=>{x.fillStyle='#2f8a6c';x.fillRect(0,0,w,h);x.strokeStyle='#6fc7a2';x.lineWidth=1;for(let i=0;i<w;i+=16){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}for(let j=0;j<h;j+=16){x.beginPath();x.moveTo(0,j);x.lineTo(w,j);x.stroke()}},3,2)
+};
+function tclone(t,rx,ry){const c=t.clone();c.needsUpdate=true;c.repeat.set(rx,ry);return c}
+const mat=(c,e,t)=>new THREE.MeshStandardMaterial({color:c,roughness:.92,emissive:e||0x000000,map:t||null});
+const COL=[],COLB=[];
+function box(x,y,z,sx,sy,sz,c,o){o=o||{};const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(c,o.e,o.t));m.position.set(x,y,z);m.castShadow=o.cs!==false;m.receiveShadow=true;scene.add(m);return m}
+function cyl(x,y,z,rt,rb,h,c,o){o=o||{};const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,o.s||16),mat(c,o.e,o.t));m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
 function sph(x,y,z,r,c,e){const m=new THREE.Mesh(new THREE.SphereGeometry(r,18,12),mat(c,e));m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
-const gr=new THREE.Mesh(new THREE.PlaneGeometry(420,420),mat(0x6d9455));gr.rotation.x=-PI/2;gr.receiveShadow=true;scene.add(gr);
-const VIL=[{x:0,z:0},{x:-95,z:75},{x:90,z:-85}];
-const MOS=[],STALL=[],FIELD=[];
-VIL.forEach((v,i)=>{
- const mx=v.x,mz=v.z-22;MOS.push({x:mx,z:mz});
- box(mx,2,mz,14,4,10,0xece3cc);box(mx,4.15,mz,15,.3,11,0x3f7565);
- sph(mx,6,mz,3.3,0x3d8c72);sph(mx,9.4,mz,.5,0xe0b84d);
- cyl(mx-9,5,mz,.8,1,10,0xe6d7b4);sph(mx-9,10.6,mz,.9,0xd7ae55);
- box(mx,1.6,mz+5.05,3,3.2,.1,0x30251c);box(mx-4,2.4,mz+5.05,1.2,1.6,.1,0xffe9a8,0xffcc66);box(mx+4,2.4,mz+5.05,1.2,1.6,.1,0xffe9a8,0xffcc66);
- COL.push({x:mx,z:mz,r:9});
- for(let k=0;k<7;k++){const a=k*0.9+i,rr=16+((k*7+i*3)%10);const hx=v.x+Math.cos(a)*rr,hz=v.z+Math.sin(a)*rr+4;
-  if(Math.hypot(hx-mx,hz-mz)<14)continue;
-  box(hx,1.8,hz,6,3.6,6,[0xd5b98b,0xd9c49a,0xc8aa7d][k%3]);box(hx,3.9,hz,6.8,.5,6.8,0x7a4a35);box(hx,2,hz+3.02,1,1.2,.1,0xffe9a8,0xffcc66);COL.push({x:hx,z:hz,r:4.3})}
- const sx=v.x+14,sz=v.z+8;STALL.push({x:sx,z:sz});
- box(sx,.6,sz,3.4,1.2,1.6,0x8a5a36);box(sx,3.1,sz,4,.3,2.4,i%2?0xb64f3d:0x477a62);cyl(sx-1.8,1.7,sz-1,.08,.08,3.4,0x4c3a2a,6);cyl(sx+1.8,1.7,sz-1,.08,.08,3.4,0x4c3a2a,6);
- COL.push({x:sx,z:sz,r:2.2});
- const fx=v.x-18,fz=v.z+26;FIELD.push({x:fx,z:fz});
- for(let r=0;r<5;r++){box(fx,.06,fz+r*2.2-4,14,.12,1.2,0x7a5a36);for(let c=0;c<7;c++)cyl(fx-6+c*2,.5,fz+r*2.2-4,.1,.16,1,0x3d8a3c,6)}
-});
-for(let i=0;i<110;i++){const x=Math.sin(i*12.9)*190,z=Math.cos(i*7.7)*190;if(VIL.some(v=>Math.hypot(x-v.x,z-v.z)<38))continue;
- cyl(x,1.1,z,.25,.4,2.2,0x6b4a2c,6);const c=new THREE.Mesh(new THREE.ConeGeometry(1.8,4.4,8),mat(0x2f7345));c.position.set(x,4,z);c.castShadow=true;scene.add(c);COL.push({x,z,r:.6})}
-VIL.forEach(v=>box(v.x,.03,v.z+4,5,.05,60,0x77766a));
-function person(shirt,skin){const g=new THREE.Group();
- const b=new THREE.Mesh(new THREE.CapsuleGeometry(.4,.75,3,8),mat(shirt));b.position.y=.95;b.castShadow=true;g.add(b);
- const h=new THREE.Mesh(new THREE.SphereGeometry(.3,14,10),mat(skin||0xc9946d));h.position.y=1.75;g.add(h);scene.add(g);return g}
-const P={g:person(0x315e8a,0xd8a77c),x:0,z:12,yaw:0,face:0};
-P.g.position.set(P.x,0,P.z);
+const gr=new THREE.Mesh(new THREE.PlaneGeometry(760,760),mat(0xffffff,0,TX.sand));gr.rotation.x=-PI/2;gr.receiveShadow=true;scene.add(gr);
+// ---------- the grand mosque (one big mosque at map centre)
+const MOS=[{x:0,z:0}];
+function inMosque(p){return Math.abs(p.x)<19&&Math.abs(p.z)<13}
+(function(){
+ box(0,.06,0,74,.12,58,0xe9e2cf,{t:TX.tile,cs:false});
+ box(0,.16,0,38,.08,25.4,0xffffff,{t:TX.carpet,cs:false});
+ const wm={t:TX.plaster};
+ box(0,5,-13.5,41,10,1,0xffffff,wm);box(-20.2,5,0,1,10,28,0xffffff,wm);box(20.2,5,0,1,10,28,0xffffff,wm);
+ box(-12.6,5,13.5,15.4,10,1,0xffffff,wm);box(12.6,5,13.5,15.4,10,1,0xffffff,wm);box(0,8.7,13.5,10.4,2.6,1,0xffffff,wm);
+ COLB.push({x:0,z:-13.5,hx:20.6,hz:.7},{x:-20.2,z:0,hx:.7,hz:14},{x:20.2,z:0,hx:.7,hz:14},{x:-12.6,z:13.5,hx:7.8,hz:.7},{x:12.6,z:13.5,hx:7.8,hz:.7});
+ box(0,10.3,0,42,.7,29,0xffffff,wm);
+ const dm=new THREE.Mesh(new THREE.SphereGeometry(9,32,16,0,2*PI,0,PI/2),mat(0xffffff,0,TX.dome));dm.position.set(0,10.65,0);dm.castShadow=true;scene.add(dm);
+ cyl(0,20.2,0,.25,.4,2.2,0xd8b04a,{s:8});sph(0,21.5,0,.55,0xe0b84d);
+ for(const sx of[-1,1])for(const sz of[-1,1]){const mx=sx*22.6,mz=sz*15.5;
+  cyl(mx,14,mz,1.3,1.7,28,0xffffff,{t:TX.plaster});cyl(mx,22.5,mz,2.1,2.1,.6,0xd8c9a0);cyl(mx,26.5,mz,1.15,1.15,6,0xffffff,{t:TX.plaster});
+  const cp=new THREE.Mesh(new THREE.SphereGeometry(1.5,16,10,0,2*PI,0,PI/2),mat(0x2f8a6c));cp.position.set(mx,29.5,mz);scene.add(cp);cyl(mx,31.6,mz,.08,.12,2,0xd8b04a,{s:6});
+  COL.push({x:mx,z:mz,r:2.0});
+  box(mx-sx*1.4,3.4,mz+sz*0,.2,1.8,.9,0xffe9a8,{e:0xffcc66,cs:false})}
+ for(let i=0;i<7;i++){const cx=-18+i*6;cyl(cx,4,18.2,.6,.7,8,0xf1e8d2,{s:10});COL.push({x:cx,z:18.2,r:.8})}
+ box(0,8.4,18.2,42,.7,3.6,0xffffff,wm);
+ for(let i=-2;i<=2;i++){box(i*6.5,4.2,13.95,1.8,3.2,.15,0xffe9a8,{e:0xffcc66,cs:false});box(i*6.5,6.3,-12.95,1.8,3.2,.15,0xffe9a8,{e:0xffcc66,cs:false})}
+ box(0,3,-12.9,5,6,.4,0xc9b27a,{cs:false});
+})();
+// ---------- villages (houses), market, fields, camps, nature
+const VIL=[{x:-90,z:40},{x:92,z:48},{x:12,z:-100}];
+function house(x,z,w,d,h){box(x,h/2,z,w,h,d,0xffffff,{t:TX.brick});box(x,h+.2,z,w+.6,.4,d+.6,0xd9c9a0);box(x,1.1,z+d/2+.02,1.1,2.2,.1,0x30251c,{cs:false});box(x+w/4,2,z+d/2+.02,.9,.9,.1,0xffe9a8,{e:0xffcc66,cs:false});COLB.push({x,z,hx:w/2+.3,hz:d/2+.3})}
+VIL.forEach((v,i)=>{for(let k=0;k<8;k++){const a=k*.8+i*1.3,rr=15+((k*5+i*3)%11);house(v.x+Math.cos(a)*rr,v.z+Math.sin(a)*rr,6+(k%3),6,3.4+(k%2)*.8)}});
+const STALL=[],FIELD=[];
+for(let i=0;i<4;i++){const sx=44+i*7,sz=26;STALL.push({x:sx,z:sz});
+ box(sx,.6,sz,3.4,1.2,1.6,0x8a5a36);box(sx,3.1,sz,4.2,.25,2.6,i%2?0xb64f3d:0x477a62);cyl(sx-1.9,1.6,sz-1.1,.07,.07,3.2,0x4c3a2a,{s:6});cyl(sx+1.9,1.6,sz-1.1,.07,.07,3.2,0x4c3a2a,{s:6});COLB.push({x:sx,z:sz,hx:2.1,hz:1.3})}
+[{x:-62,z:-62},{x:78,z:-52},{x:-22,z:95}].forEach(f=>{FIELD.push(f);const m=new THREE.Mesh(new THREE.PlaneGeometry(34,26),mat(0xffffff,0,TX.field));m.rotation.x=-PI/2;m.position.set(f.x,.07,f.z);m.receiveShadow=true;scene.add(m)});
+const CAMPS=[{x:-175,z:-125},{x:150,z:135},{x:15,z:-205},{x:-150,z:160}];
+CAMPS.forEach(cp=>{for(let k=0;k<3;k++){const a=k*2.1;const t=new THREE.Mesh(new THREE.ConeGeometry(3,3.4,8),mat(0x6a5a3a));t.position.set(cp.x+Math.cos(a)*7,1.7,cp.z+Math.sin(a)*7);t.castShadow=true;scene.add(t);COL.push({x:t.position.x,z:t.position.z,r:2.6})}
+ box(cp.x,.4,cp.z,1.4,.8,1.4,0x3a2418,{e:0xff7a1a,cs:false});box(cp.x+3,.5,cp.z-2,1.2,1,1.2,0x4a5a3a);COL.push({x:cp.x+3,z:cp.z-2,r:1})});
+for(let i=0;i<90;i++){const x=Math.sin(i*12.9)*300,z=Math.cos(i*7.7)*300;if(Math.abs(x)<90&&Math.abs(z)<75)continue;if(VIL.some(v=>Math.hypot(x-v.x,z-v.z)<30))continue;
+ const h=7+(i%4);cyl(x,h/2,z,.22,.35,h,0x6b4a2c,{s:6});const c=new THREE.Mesh(new THREE.SphereGeometry(2.4,10,6),mat(0x3d7a3a));c.scale.set(1,.35,1);c.position.set(x,h+.2,z);scene.add(c)}
+for(let i=0;i<16;i++){const a=i/16*2*PI,rr=345+((i*37)%30);const m=new THREE.Mesh(new THREE.ConeGeometry(70+(i%3)*25,60+(i%4)*22,7),mat(i%2?0x9a7d55:0x8a7050));m.position.set(Math.cos(a)*rr,25,Math.sin(a)*rr);scene.add(m)}
+// ---------- humans (articulated)
+function human(o){
+ const root=new THREE.Group(),J={};
+ const mk=(geo,c,x,y,z,par)=>{const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);m.castShadow=true;par.add(m);return m};
+ const B=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
+ const pel=new THREE.Group();root.add(pel);J.pel=pel;
+ mk(B(.38,.2,.22),o.pants,0,0,0,pel);
+ const sp=new THREE.Group();sp.position.set(0,.08,0);pel.add(sp);J.sp=sp;
+ mk(B(.42,.62,.24),o.shirt,0,.33,0,sp);
+ if(o.long)mk(B(.43,.55,.25),o.shirt,0,-.2,0,sp);
+ if(o.vest)mk(B(.44,.4,.26),o.vest,0,.4,0,sp);
+ const hd=new THREE.Group();hd.position.set(0,.68,0);sp.add(hd);J.hd=hd;
+ mk(new THREE.SphereGeometry(.12,14,10),o.skin,0,.14,0,hd);mk(new THREE.CylinderGeometry(.045,.05,.1,8),o.skin,0,.01,0,hd);
+ if(o.cap)mk(new THREE.CylinderGeometry(.115,.125,.1,12),o.cap,0,.25,0,hd);
+ if(o.beard){const b=mk(new THREE.SphereGeometry(.09,10,8),0x1b1612,0,.07,.05,hd);b.scale.set(1,1.25,.8)}
+ if(o.mask)mk(B(.25,.15,.24),0x1a1a1a,0,.12,0,hd);
+ for(const sd of[-1,1]){const sh=new THREE.Group();sh.position.set(sd*.27,.58,0);sp.add(sh);
+  mk(B(.11,.3,.11),o.sleeve||o.shirt,0,-.14,0,sh);const fa=new THREE.Group();fa.position.set(0,-.29,0);sh.add(fa);
+  mk(B(.09,.28,.09),o.skin,0,-.13,0,fa);mk(B(.08,.1,.07),o.skin,0,-.3,0,fa);
+  J[sd<0?'uaL':'uaR']=sh;J[sd<0?'faL':'faR']=fa;
+  const th=new THREE.Group();th.position.set(sd*.1,.95,0);root.add(th);mk(B(.16,.45,.16),o.pants,0,-.22,0,th);
+  const kn=new THREE.Group();kn.position.set(0,-.44,0);th.add(kn);mk(B(.13,.43,.13),o.pants,0,-.21,0,kn);mk(B(.12,.07,.25),0x2a2018,0,-.43,.05,kn);
+  J[sd<0?'thL':'thR']=th;J[sd<0?'knL':'knR']=kn}
+ if(o.armed){const rf=new THREE.Group();sp.add(rf);J.rf=rf;
+  mk(B(.07,.1,.8),0x25272a,0,0,.1,rf);mk(B(.06,.13,.3),0x4a3a2a,0,-.02,-.33,rf);mk(B(.05,.2,.08),0x25272a,0,-.14,.12,rf);
+  const fl=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),new THREE.MeshBasicMaterial({color:0xffd070}));fl.position.set(0,0,.62);fl.visible=false;rf.add(fl);J.fl=fl}
+ scene.add(root);
+ return{g:root,J,cur:{},ph:R()*6,armed:!!o.armed,x:0,z:0,fl:0,deadT:0}}
+const SKIN=[0xd8a77c,0xc9946d,0xb98560,0xe0b48a];
+function pose(h,name,dt,moving,spd,t){
+ const P=POSE[name],c=h.cur,k=Math.min(1,dt*11),J=h.J;
+ for(const key in P){if(key==='rifle')continue;c[key]=c[key]===undefined?P[key]:c[key]+(P[key]-c[key])*k}
+ const rfT=P.rifle==='up'?1:0;c.rf=c.rf===undefined?rfT:c.rf+(rfT-c.rf)*k;
+ let thL=c.thL,thR=c.thR,knL=c.knL,knR=c.knR,uaL=c.uaL,uaR=c.uaR;
+ if(moving&&(name==='idle'||name==='hold'||name==='aim')){h.ph+=dt*spd*2.1;const s=Math.sin(h.ph),a=.55;
+  thL+=s*a;thR-=s*a;knL+=Math.max(0,Math.sin(h.ph-1.6))*.9;knR+=Math.max(0,-Math.sin(h.ph-1.6))*.9;
+  if(!h.armed){uaL-=s*.5;uaR+=s*.5}}
+ const py=Math.max(.2,Math.max(LEG1*Math.cos(thL)+LEG2*Math.cos(knL-thL),LEG1*Math.cos(thR)+LEG2*Math.cos(knR-thR))+FOOT);
+ J.pel.position.set(0,py,c.pz);J.thL.position.set(-.1,py,c.pz);J.thR.position.set(.1,py,c.pz);
+ J.sp.rotation.x=c.sp;J.hd.rotation.x=c.hd;
+ J.uaL.rotation.x=-uaL;J.uaR.rotation.x=-uaR;J.uaL.rotation.z=c.azL;J.uaR.rotation.z=-c.azR;J.faL.rotation.x=-c.faL;J.faR.rotation.x=-c.faR;
+ J.thL.rotation.x=-thL;J.thR.rotation.x=-thR;J.knL.rotation.x=knL;J.knR.rotation.x=knR;
+ if(J.rf){J.rf.position.set(.04+.06*c.rf,.34+.16*c.rf,.3+.06*c.rf);J.rf.rotation.x=.3*(1-c.rf)}
+ if(h.fl>0){h.fl-=dt;if(J.fl)J.fl.visible=h.fl>0}}
+const DEAD_ROT=-1.5;
+function dieAnim(h,dt){if(h.deadT<0)return;h.deadT+=dt;const k=Math.min(1,h.deadT*2.2);h.g.rotation.x=DEAD_ROT*k;h.g.position.y=.18*k;if(h.deadT>7){h.g.visible=false;h.deadT=-1}}
+// ---------- entities
+const P={g:null,x:0,z:24,yaw:PI,face:PI,h:human({shirt:0x2f6b57,sleeve:0x2f6b57,long:1,pants:0xe8e2d0,skin:0xd8a77c,cap:0xf0ece0,beard:1,armed:true})};
+P.g=P.h.g;P.g.position.set(P.x,0,P.z);
 const CIV=[],RAID=[];
-const CCOL=[0x4f7c5a,0x7b6a9a,0x8d8a4a,0x4b7f92,0x9a6a4a];
-VIL.forEach((v,vi)=>{for(let k=0;k<6;k++){const g=person(CCOL[k%5]);const c={g,vi,x:v.x+(R()-.5)*30,z:v.z+(R()-.5)*30,tx:0,tz:0,hp:100,needy:k<2,t:0,mk:null};
- if(c.needy){const m=sph(0,0,0,.28,0xffd23f,0xffb000);c.mk=m}
- CIV.push(c)}});
-[{x:-70,z:-55},{x:60,z:70},{x:15,z:-125}].forEach((cp,ci)=>{
- box(cp.x,.5,cp.z,2,1,2,0x5b2a22);for(let k=0;k<3;k++){const g=person(0xa63b2e);RAID.push({g,x:cp.x+(k-1)*4,z:cp.z+4,cx:cp.x,cz:cp.z,hp:100,agg:false,prov:false,cd:R()*2,tx:cp.x,tz:cp.z,t:0,team:ci})}});
-function showEntities(){CIV.forEach(c=>{c.g.position.set(c.x,0,c.z);if(c.mk)c.mk.position.set(c.x,2.7,c.z)});RAID.forEach(r=>r.g.position.set(r.x,0,r.z))}
-showEntities();
+const CC=[0xf2eee2,0xe6e0cf,0xd9d4c2,0xb9c9d6,0xc9d6bf,0xd8c7a6];
+VIL.forEach((v,vi)=>{for(let k=0;k<6;k++){const h=human({shirt:CC[(k+vi)%6],long:1,pants:CC[(k+vi+2)%6],skin:SKIN[k%4],cap:k%2?0xf5f2ea:0xd6cfc0,beard:k%3!==2});
+ const a=k*1.05+vi,rr=8+R()*14;const c=Object.assign(h,{vi,x:v.x+Math.cos(a)*rr,z:v.z+Math.sin(a)*rr,tx:0,tz:0,hp:100,needy:k<2,t:0,mk:null,pt:0,idx:vi*6+k});
+ if(c.needy){c.mk=sph(0,0,0,.22,0xffd23f,0xffb000)}CIV.push(c)}});
+CAMPS.forEach((cp,ci)=>{for(let k=0;k<3;k++){const h=human({shirt:0x4b5a3a,sleeve:0x4b5a3a,vest:0x2b2f26,pants:0x2a2a28,skin:SKIN[(k+ci)%4],mask:1,armed:true});
+ RAID.push(Object.assign(h,{x:cp.x+(k-1)*4,z:cp.z+6,cx:cp.x,cz:cp.z,hp:100,agg:false,prov:false,cd:R()*2,tx:cp.x,tz:cp.z,t:0,team:ci}))}});
+function place(e){e.g.position.x=e.x;e.g.position.z=e.z;if(e.deadT===0||e.deadT>0)e.g.position.y=e.g.position.y}
+CIV.forEach(c=>c.g.position.set(c.x,0,c.z));RAID.forEach(r=>r.g.position.set(r.x,0,r.z));
 // ---------- audio
 let AC;function beep(f,d,v,ty){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'sine';o.frequency.value=f;g.gain.value=v||.1;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
 function shotSnd(){beep(140,.18,.25,'sawtooth');beep(70,.25,.2,'square')}
-function azanSnd(){let ok=false;try{const a=new Audio('azan.mp3');a.onerror=()=>chime();a.play().then(()=>ok=true).catch(()=>chime())}catch(e){chime()}}
+function azanSnd(){try{const a=new Audio('azan.mp3');a.onerror=()=>chime();a.play().catch(()=>chime())}catch(e){chime()}}
 function chime(){[523,659,784,659,523].forEach((f,i)=>setTimeout(()=>beep(f,.7,.12),i*420))}
 // ---------- ui helpers
 let tt;function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',3200)}
-function deed(good,pts,txt,v){if(good)G.good+=pts;else G.bad+=pts;G.deeds.push((good?'✅ ':'❌ ')+txt);toast((good?'✅ +':'❌ +')+pts+(good?' نیکی: ':' گناہ: ')+txt+(v&&VERSES[v]?'\n'+VERSES[v].ar:''));
+function deed(good,pts,txt,v){if(good)G.good+=pts;else G.bad+=pts;G.deeds.push((good?'✅ ':'❌ ')+txt);toast((good?'✅ +':'❌ +')+pts+(good?' نیکی: ':' گناہ: ')+txt);
  if(v&&VERSES[v]&&!good){const a=$('az');a.style.display='block';a.innerHTML='<div id="ayat">'+VERSES[v].ar+'</div><div>'+VERSES[v].ur+'<br><span class="sm">'+VERSES[v].ref+'</span></div>';clearTimeout(a._t);a._t=setTimeout(()=>{if(!azActive())a.style.display='none'},5000)}}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 function clock(){const m=Math.floor(G.t%1440),h=Math.floor(m/60),mm=m%60;return (h%12||12)+':'+(mm<10?'0':'')+mm+(h<12?' صبح':' شام')}
-function curWin(){for(let i=0;i<PR.length;i++){const s=PR[i].t,k=G.day+'_'+i;const t=G.t%1440;if(t>=s&&t<s+WIN)return{i,k}}return null}
+function curWin(){const t=G.t%1440;for(let i=0;i<PR.length;i++){const s=PR[i].t;if(t>=s&&t<s+WIN)return{i,k:G.day+'_'+i}}return null}
 function azActive(){const w=curWin();return w&&!G.prayedWin[w.k]}
-function nearestMos(){let b=null,d=1e9;MOS.forEach(m=>{const x=dist(P,m);if(x<d){d=x;b=m}});return{m:b,d}}
-// ---------- missions
 const MIS=[
- {k:'pray',t:'اذان پر مسجد جا کر نماز ادا کریں',v:'salah'},
+ {k:'pray',t:'اذان پر مسجد جا کر جماعت کے ساتھ نماز ادا کریں',v:'salah'},
  {k:'help',t:'کسی ضرورت مند (پیلا نشان) کی مدد کریں',v:'feed'},
  {k:'honest',t:'بازار میں ایمانداری سے بیچیں',v:'tatfif'},
  {k:'work',t:'کھیت میں حلال کام کریں',v:'work'},
@@ -146,95 +220,99 @@ $('ba').addEventListener('pointerdown',e=>{e.stopPropagation();act()});
 $('bs').addEventListener('pointerdown',e=>{e.stopPropagation();sadaqah()});
 $('bend').addEventListener('pointerdown',e=>{e.stopPropagation();if(confirm('کھیل ختم کر کے حساب دیکھیں؟'))finish('اپنی مرضی سے ختم')});
 // ---------- actions
-let fcd=0;
-function fire(){if(!G.run||G.locked>0||fcd>0)return;fcd=.4;shotSnd();P.face=P.yaw;
+let fcd=0,aimT=0;
+function kill(e){e.deadT=.001}
+function fire(){if(!G.run||G.locked>0||G.praying||fcd>0)return;fcd=.4;aimT=.7;shotSnd();P.face=P.yaw;P.h.fl=.07;
  const fx=Math.sin(P.yaw),fz=Math.cos(P.yaw);let best=null,bd=1e9,kind=null;
- const test=(e,k)=>{if(e.hp<=0)return;const rx=e.x-P.x,rz=e.z-P.z,al=rx*fx+rz*fz,pp=Math.abs(rx*fz-rz*fx);if(al>0&&al<45&&pp<1.1+al*.05&&al<bd){bd=al;best=e;kind=k}};
+ const test=(e,k)=>{if(e.hp<=0)return;const rx=e.x-P.x,rz=e.z-P.z,al=rx*fx+rz*fz,pp=Math.abs(rx*fz-rz*fx);if(al>0&&al<55&&pp<1+al*.05&&al<bd){bd=al;best=e;kind=k}};
  CIV.forEach(c=>test(c,'c'));RAID.forEach(r=>test(r,'r'));
  if(!best)return;
- if(kind==='c'){best.hp-=50;if(!best._h){best._h=1;deed(false,10,'بے گناہ پر وار','qatl')}if(best.hp<=0){best.g.visible=false;if(best.mk)best.mk.visible=false;G.st.civKill++;deed(false,60,'ناحق قتل','qatl')}}
+ if(kind==='c'){best.hp-=50;if(!best._h){best._h=1;deed(false,10,'بے گناہ پر وار','qatl')}if(best.hp<=0){kill(best);if(best.mk)best.mk.visible=false;G.st.civKill++;deed(false,60,'ناحق قتل','qatl')}}
  else{const was=best.agg;if(!was&&!best.prov){best.prov=true;G.st.unprovoked++;deed(false,8,'بلا وجہ پہل (سامنے والا حملہ آور نہیں تھا)')}
-  best.agg=true;best.hp-=34;if(best.hp<=0){best.g.visible=false;G.st.raidKill++;if(was)deed(true,12,'ظالم حملہ آور کو روکا (دفاع)');else deed(false,25,'بلا وجہ قتل','qatl')}}}
-function sadaqah(){if(!G.run||G.locked>0)return;if(G.coins<10){toast('صدقے کے لیے 10 سکے چاہییں');return}G.coins-=10;G.st.sadaqah++;deed(true,12,'صدقہ');doneMis('sadaqah')}
-function ctx(){if(G.over)return null;const w=curWin();
- if(w&&!G.prayedWin[w.k]){const n=nearestMos();if(n.d<12)return{k:'pray',l:'🕌 نماز',w}}
+  best.agg=true;best.hp-=34;if(best.hp<=0){kill(best);G.st.raidKill++;if(was)deed(true,12,'ظالم حملہ آور کو روکا (دفاع)');else deed(false,25,'بلا وجہ قتل','qatl')}}}
+function sadaqah(){if(!G.run||G.locked>0||G.praying)return;if(G.coins<10){toast('صدقے کے لیے 10 سکے چاہییں');return}G.coins-=10;G.st.sadaqah++;deed(true,12,'صدقہ');doneMis('sadaqah')}
+function ctx(){if(G.over||G.praying)return null;const w=curWin();
+ if(w&&!G.prayedWin[w.k]&&inMosque(P))return{k:'pray',l:'🕌 نماز',w};
  for(const c of CIV)if(c.needy&&c.hp>0&&dist(P,c)<4.5)return{k:'help',l:'🤝 مدد',c};
  for(const s of STALL)if(dist(P,s)<6)return{k:'mk',l:'🛒 بازار'};
- for(const f of FIELD)if(dist(P,f)<10)return{k:'work',l:'🧰 کام'};
+ for(const f of FIELD)if(dist(P,f)<16)return{k:'work',l:'🧰 کام'};
  return null}
-function act(){if(!G.run||G.locked>0)return;const c=ctx();if(!c)return;
- if(c.k==='pray'){G.locked=7;$('pray').style.display='flex';let n=0;const rk=['قیام','رکوع','سجدہ','سجدہ','التحیات','سلام'];$('prt').textContent=PR[c.w.i].n+' کی نماز…';
-  const iv=setInterval(()=>{$('prt').textContent=PR[c.w.i].n+' — '+rk[n%6];n++},1100);
-  setTimeout(()=>{clearInterval(iv);$('pray').style.display='none';G.prayedWin[c.w.k]=1;G.st.prayed++;deed(true,25,PR[c.w.i].n+' کی نماز وقت پر');if(G.bad>0){G.bad=Math.max(0,G.bad-5);toast('🤲 استغفار: گناہ کا بوجھ کچھ کم ہوا (-5)')}doneMis('pray');hideAz()},7000)}
+function act(){if(!G.run||G.locked>0||G.praying)return;const c=ctx();if(!c)return;
+ if(c.k==='pray'){G.praying=c.w;G.prayT=0;P.face=PI;P.yaw=PI;$('pray').style.display='block'}
  else if(c.k==='help'){if(G.coins<10){toast('مدد کے لیے 10 سکے چاہییں، پہلے حلال کمائیں');return}G.coins-=10;c.c.needy=false;if(c.c.mk)c.c.mk.visible=false;G.st.help++;deed(true,18,'ضرورت مند کی مدد','feed');doneMis('help')}
  else if(c.k==='work'){G.locked=4;toast('🧰 کھیت میں کام…');setTimeout(()=>{G.coins+=15;G.hun=Math.max(0,G.hun-8);G.st.work++;deed(true,8,'حلال محنت کی کمائی (+15 سکے)','work');doneMis('work')},4000)}
  else if(c.k==='mk')market()}
+function endPrayer(){const w=G.praying;G.praying=null;$('pray').style.display='none';G.prayedWin[w.k]=1;G.st.prayed++;deed(true,25,PR[w.i].n+' کی نماز وقت پر (جماعت کے ساتھ)');if(G.bad>0){G.bad=Math.max(0,G.bad-5);toast('🤲 استغفار: گناہ کا بوجھ کچھ کم ہوا (-5)')}doneMis('pray');$('az').style.display='none'}
 function market(){const mb=$('mkb');$('mk').style.display='flex';G.locked=99;
- const btn=(t,cl,f)=>{const b=document.createElement('button');b.textContent=t;if(cl)b.className=cl;b.onclick=()=>{f();upd();$('mkt').textContent='سکے: '+G.coins+'  بھوک: '+Math.round(G.hun)+'%'};mb.appendChild(b)};
- mb.innerHTML='';$('mkt').textContent='سکے: '+G.coins+'  بھوک: '+Math.round(G.hun)+'%';
+ const info=()=>$('mkt').textContent='سکے: '+G.coins+'  بھوک: '+Math.round(G.hun)+'%';
+ const btn=(t,cl,f)=>{const b=document.createElement('button');b.textContent=t;if(cl)b.className=cl;b.onclick=()=>{f();upd();info()};mb.appendChild(b)};
+ mb.innerHTML='';info();
  btn('✅ ایمانداری سے پورا تول کر بیچیں (+10 سکے)','',()=>{G.coins+=10;G.st.honest++;deed(true,8,'ایمانداری کی تجارت','tatfif');doneMis('honest')});
  btn('❌ کم تول کر/ملاوٹ کر کے بیچیں (+25 سکے)','r',()=>{G.coins+=25;G.st.cheat++;deed(false,20,'کم تولنا / دھوکہ','tatfif')});
  btn('🍞 کھانا خریدیں (-5 سکے، بھوک ٹھیک)','g',()=>{if(G.coins<5){toast('سکے کم ہیں');return}G.coins-=5;G.hun=100;toast('🍞 کھانا کھا لیا')});
  btn('❌ سود پر قرض لیں (+40 سکے)','r',()=>{G.coins+=40;G.st.riba++;deed(false,25,'سود','riba')});
  btn('❌ چپکے سے کھانا چرا لیں','r',()=>{G.hun=100;G.st.theft++;deed(false,20,'چوری')})}
 $('mkx').onclick=()=>{$('mk').style.display='none';G.locked=0};
-function hideAz(){const a=$('az');a.style.display='none'}
 // ---------- loop
 let last=performance.now(),frame=0;
 function skyUpdate(){const t=(G.t%1440)/1440*2*PI-PI/2,el=Math.sin(t),d=Math.max(0,Math.min(1,el*1.6+.15));
  const mix=(a,b,k)=>Math.round(a+(b-a)*k),dusk=Math.max(0,1-Math.abs(el)*5)*(el>-.2?1:0);
- const r=mix(10,143,d)+dusk*60,g=mix(16,184,d)+dusk*10,b=mix(32,208,d)-dusk*30;
+ const r=mix(12,150,d)+dusk*70,g=mix(18,186,d)+dusk*20,b=mix(34,205,d)-dusk*40;
  const col=(Math.min(255,r)<<16)|(Math.min(255,g)<<8)|Math.max(0,Math.min(255,b));
  scene.background=new THREE.Color(col);scene.fog.color.setHex(col);
- sun.intensity=.15+1.5*d;hemi.intensity=.25+.9*d;sun.position.set(P.x-40*Math.cos(t),70*Math.max(.15,el)+10,P.z+30);sun.target.position.set(P.x,0,P.z)}
-function collide(o,r){COL.forEach(c=>{const dx=o.x-c.x,dz=o.z-c.z,d=Math.hypot(dx,dz),m=c.r+r;if(d<m&&d>0){o.x=c.x+dx/d*m;o.z=c.z+dz/d*m}})}
-function walk(e,tx,tz,sp,dt){const dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);if(d>.8){e.x+=dx/d*sp*dt;e.z+=dz/d*sp*dt;e.g.rotation.y=Math.atan2(dx,dz)}return d}
+ sun.intensity=.12+1.9*d;hemi.intensity=.22+.9*d;inLight.intensity=.5+1.0*(1-d);sun.position.set(P.x-40*Math.cos(t),70*Math.max(.15,el)+10,P.z+30);sun.target.position.set(P.x,0,P.z)}
+function collide(o,r){COL.forEach(c=>{const dx=o.x-c.x,dz=o.z-c.z,d=Math.hypot(dx,dz),m=c.r+r;if(d<m&&d>0){o.x=c.x+dx/d*m;o.z=c.z+dz/d*m}});
+ COLB.forEach(b=>{const cx=Math.max(b.x-b.hx,Math.min(o.x,b.x+b.hx)),cz=Math.max(b.z-b.hz,Math.min(o.z,b.z+b.hz)),dx=o.x-cx,dz=o.z-cz,d=Math.hypot(dx,dz);
+  if(d<r){if(d>1e-4){o.x=cx+dx/d*r;o.z=cz+dz/d*r}else{const px=b.hx-Math.abs(o.x-b.x),pz=b.hz-Math.abs(o.z-b.z);if(px<pz)o.x+=(o.x>=b.x?1:-1)*(px+r);else o.z+=(o.z>=b.z?1:-1)*(pz+r)}}})}
+function walk(e,tx,tz,sp,dt){const dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);if(d>.8){e.x+=dx/d*sp*dt;e.z+=dz/d*sp*dt;e.g.rotation.y=Math.atan2(dx,dz);e.moving=true}else e.moving=false;return d}
 function tick(dt){
- fcd=Math.max(0,fcd-dt);if(G.locked>0&&G.locked<90)G.locked-=dt;G.t+=dt*TS;
+ fcd=Math.max(0,fcd-dt);aimT=Math.max(0,aimT-dt);if(G.locked>0&&G.locked<90)G.locked-=dt;G.t+=dt*TS;
  if(G.t>=1440){G.t-=1440;G.day++;if(G.day>DAYS){finish('دو دن مکمل');return}toast('🌅 نیا دن شروع')}
- // missed prayers
- PR.forEach((p,i)=>{const k=G.day+'_'+i;const t=G.t;if(t>=p.t+WIN&&!G.prayedWin[k]&&!G.prayedWin['m'+k]){G.prayedWin['m'+k]=1;G.prayedWin[k]=-1;G.st.missed++;deed(false,20,p.n+' کی نماز چھوڑ دی','salah');hideAz()}});
- // azan
- const w=curWin();if(w&&!G.prayedWin[w.k]&&G.lastAz!==w.k){G.lastAz=w.k;azanSnd();const a=$('az');a.style.display='block'}
- if(w&&!G.prayedWin[w.k]){const n=nearestMos();$('az').innerHTML='🔊 <b>اذان: '+PR[w.i].n+'</b><br>اللہ اکبر، اللہ اکبر… حَيَّ عَلَى الصَّلَاةِ<br><span class="sm">قریب ترین مسجد: '+Math.round(n.d)+' میٹر '+(n.d<12?'— اب نماز کا بٹن دبائیں':'— '+arrow(n.m))+'</span>'}
- // needs
+ PR.forEach((p,i)=>{const k=G.day+'_'+i;if(G.t>=p.t+WIN&&!G.prayedWin[k]&&!G.prayedWin['m'+k]){G.prayedWin['m'+k]=1;G.prayedWin[k]=-1;G.st.missed++;deed(false,20,p.n+' کی نماز چھوڑ دی','salah');$('az').style.display='none'}});
+ const w=curWin();if(w&&!G.prayedWin[w.k]&&G.lastAz!==w.k){G.lastAz=w.k;azanSnd();$('az').style.display='block'}
+ if(w&&!G.prayedWin[w.k]){const d=Math.round(Math.hypot(P.x,P.z));$('az').innerHTML='🔊 <b>اذان: '+PR[w.i].n+'</b><br>اللہ اکبر، اللہ اکبر… حَيَّ عَلَى الصَّلَاةِ<br><span class="sm">بڑی مسجد: '+d+' میٹر '+(inMosque(P)?'— اب نماز کا بٹن دبائیں':'— '+arrow())+'</span>'}
  G.hun-=dt*.35;if(G.hun<=0){G.hun=0;G.hp-=dt*1.2}else if(G.hp<100&&G.hun>50)G.hp=Math.min(100,G.hp+dt*.4);
  if(G.hp<=0&&!G.over){finish('آپ کی جان چلی گئی');return}
- // move player
- if(G.locked<=0){let jx=joy.x+((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),jy=joy.y+((keys.s||keys.arrowdown)?1:0)-((keys.w||keys.arrowup)?1:0);
+ // player
+ let pm=false;
+ if(G.praying){G.prayT+=dt;$('prt').textContent=PR[G.praying.i].n+' کی نماز — '+({qiyam:'قیام',ruku:'رکوع',sajda:'سجدہ',jalsa:'جلسہ / تشہد'})[prayerPose(G.prayT)];if(G.prayT>=PRAYER_T)endPrayer()}
+ else if(G.locked<=0){let jx=joy.x+((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),jy=joy.y+((keys.s||keys.arrowdown)?1:0)-((keys.w||keys.arrowup)?1:0);
   if(keys.arrowleft)P.yaw+=dt*1.8;if(keys.arrowright)P.yaw-=dt*1.8;
-  const l=Math.hypot(jx,jy);if(l>.08){const f=[Math.sin(P.yaw),Math.cos(P.yaw)],r=[-f[1],f[0]];let mx=f[0]*(-jy)+r[0]*jx,mz=f[1]*(-jy)+r[1]*jx;const m=Math.hypot(mx,mz)||1;const sp=6.2*Math.min(1,l);P.x+=mx/m*sp*dt;P.z+=mz/m*sp*dt;P.face=Math.atan2(mx,mz);collide(P,.6)}
-  P.x=Math.max(-200,Math.min(200,P.x));P.z=Math.max(-200,Math.min(200,P.z))}
- P.g.position.set(P.x,0,P.z);P.g.rotation.y=P.face;
+  const l=Math.hypot(jx,jy);if(l>.08){const f=[Math.sin(P.yaw),Math.cos(P.yaw)],r=[-f[1],f[0]];let mx=f[0]*(-jy)+r[0]*jx,mz=f[1]*(-jy)+r[1]*jx;const m=Math.hypot(mx,mz)||1;const sp=7*Math.min(1,l);P.x+=mx/m*sp*dt;P.z+=mz/m*sp*dt;P.face=Math.atan2(mx,mz);collide(P,.6);pm=true}
+  P.x=Math.max(-250,Math.min(250,P.x));P.z=Math.max(-250,Math.min(250,P.z))}
+ P.g.position.set(P.x,0,P.z);P.g.rotation.y=aimT>0?P.yaw:P.face;
+ pose(P.h,G.praying?prayerPose(G.prayT):(aimT>0?'aim':'hold'),dt,pm,7,0);
  // civilians
- CIV.forEach(c=>{if(c.hp<=0)return;c.t-=dt;const pr=w&&!G.prayedWin[w.k];
-  if(pr){const m=MOS[c.vi];walk(c,m.x+(c.vi+1)*.7-1,m.z+6,2.2,dt)}
-  else{if(c.t<=0){c.t=3+R()*5;const v=VIL[c.vi];c.tx=v.x+(R()-.5)*34;c.tz=v.z+(R()-.5)*34}walk(c,c.tx,c.tz,1.4,dt)}
-  collide(c,.5);c.g.position.set(c.x,0,c.z);if(c.mk&&c.needy)c.mk.position.set(c.x,2.7+Math.sin(G.t*.3)*.2,c.z)});
+ const pr=w&&!G.prayedWin[w.k];
+ CIV.forEach(c=>{if(c.hp<=0){dieAnim(c,dt);return}c.t-=dt;let name='idle';c.moving=false;
+  if(pr){const sx=-13.6+(c.idx%9)*3.4,sz=-8.5+Math.floor(c.idx/9)*3,dd=walk(c,sx,sz,2.6,dt);
+   if(dd<.9){c.g.rotation.y=PI;c.pt+=dt;name=c.pt<PRAYER_T?prayerPose(c.pt):'qiyam'}}
+  else{c.pt=0;if(c.t<=0){c.t=3+R()*5;const v=VIL[c.vi];c.tx=v.x+(R()-.5)*34;c.tz=v.z+(R()-.5)*34}walk(c,c.tx,c.tz,1.5,dt)}
+  collide(c,.5);c.g.position.set(c.x,0,c.z);if(c.mk&&c.needy)c.mk.position.set(c.x,2.4+Math.sin(G.t*.3)*.15,c.z);
+  pose(c,name,dt,c.moving,c.moving?(pr?2.6:1.5):0,0)});
  // raiders
- RAID.forEach(r=>{if(r.hp<=0)return;const d=dist(r,P);
-  if(!r.agg&&d<30)r.agg=true;if(r.agg&&d>70)r.agg=false;
-  if(r.agg){if(d>13)walk(r,P.x,P.z,3.6,dt);r.g.rotation.y=Math.atan2(P.x-r.x,P.z-r.z);r.cd-=dt;
-   if(r.cd<=0&&d<24){r.cd=1.3+R()*.8;shotSnd();if(R()<.5){G.hp-=7;toast('💥 حملہ آور کی گولی لگی')}}}
-  else{r.t-=dt;if(r.t<=0){r.t=3+R()*4;r.tx=r.cx+(R()-.5)*14;r.tz=r.cz+(R()-.5)*14}walk(r,r.tx,r.tz,1.5,dt)}
-  collide(r,.5);r.g.position.set(r.x,0,r.z)});
- // camera
- const f=[Math.sin(P.yaw),Math.cos(P.yaw)];camera.position.set(P.x-f[0]*8,4.6,P.z-f[1]*8);camera.lookAt(P.x+f[0]*6,1.6,P.z+f[1]*6);
+ RAID.forEach(r=>{if(r.hp<=0){dieAnim(r,dt);return}const d=dist(r,P);let name='hold';r.moving=false;
+  if(!r.agg&&d<32)r.agg=true;if(r.agg&&d>75)r.agg=false;
+  if(r.agg){if(d>13)walk(r,P.x,P.z,3.6,dt);r.g.rotation.y=Math.atan2(P.x-r.x,P.z-r.z);r.cd-=dt;name='aim';
+   if(r.cd<=0&&d<26){r.cd=1.3+R()*.8;shotSnd();r.fl=.07;if(R()<.5){G.hp-=7;toast('💥 حملہ آور کی گولی لگی')}}}
+  else{r.t-=dt;if(r.t<=0){r.t=3+R()*4;r.tx=r.cx+(R()-.5)*16;r.tz=r.cz+(R()-.5)*16}walk(r,r.tx,r.tz,1.5,dt)}
+  collide(r,.5);r.g.position.set(r.x,0,r.z);pose(r,name,dt,r.moving,r.agg?3.6:1.5,0)});
+ const f=[Math.sin(P.yaw),Math.cos(P.yaw)],rt=[-f[1],f[0]];camera.position.set(P.x-f[0]*6.2+rt[0]*.9,3.1,P.z-f[1]*6.2+rt[1]*.9);camera.lookAt(P.x+f[0]*9+rt[0]*.4,1.5,P.z+f[1]*9+rt[1]*.4);
  skyUpdate()}
-function arrow(m){const a=Math.atan2(m.x-P.x,m.z-P.z)-P.yaw;let d=((a*180/PI)%360+540)%360-180;return d>-30&&d<30?'⬆️ سامنے':d>=30&&d<150?'⬅️ بائیں':d<=-30&&d>-150?'➡️ دائیں':'⬇️ پیچھے'}
-function upd(){const w=curWin(),nx=PR.find((p,i)=>G.t<p.t)||PR[0];
+function arrow(){const a=Math.atan2(-P.x,-P.z)-P.yaw;let d=((a*180/PI)%360+540)%360-180;return d>-30&&d<30?'⬆️ سامنے':d>=30&&d<150?'⬅️ بائیں':d<=-30&&d>-150?'➡️ دائیں':'⬇️ پیچھے'}
+function upd(){const w=curWin(),nx=PR.find(p=>G.t<p.t)||PR[0];
  $('tr').innerHTML='🕒 '+clock()+' — دن '+G.day+'/'+DAYS+'<br>'+(w?'<b>'+PR[w.i].n+'</b> کا وقت':'اگلی نماز: '+nx.n);
  $('hud2').innerHTML='❤️ '+Math.round(G.hp)+'<br>🍞 '+Math.round(G.hun)+'<br>🪙 '+G.coins+'<br><span class="jn">✅ '+G.good+'</span> <span class="jh">❌ '+G.bad+'</span>';
  const c=ctx();$('ba').textContent=c?c.l:'—';$('ba').toggleAttribute('disabled',!c);misUI()}
-function mini(){const c=$('mini'),x=c.getContext('2d');x.clearRect(0,0,220,220);x.save();x.beginPath();x.arc(110,110,108,0,2*PI);x.clip();x.fillStyle='#2c4a35';x.fillRect(0,0,220,220);
- const S=.45,tx=wx=>110+(wx-P.x)*S,tz=wz=>110-(wz-P.z)*S;// north up
- x.font='18px sans-serif';x.textAlign='center';x.textBaseline='middle';
- MOS.forEach(m=>{x.fillText('🕌',tx(m.x),tz(m.z))});
+function mini(){const c=$('mini'),x=c.getContext('2d');x.clearRect(0,0,220,220);x.save();x.beginPath();x.arc(110,110,108,0,2*PI);x.clip();x.fillStyle='#a88a55';x.fillRect(0,0,220,220);
+ const S=.4,tx=wx=>110+(wx-P.x)*S,tz=wz=>110-(wz-P.z)*S;
+ x.font='22px sans-serif';x.textAlign='center';x.textBaseline='middle';
+ x.fillText('🕌',tx(0),tz(0));
  CIV.forEach(c=>{if(c.hp>0&&c.needy){x.fillStyle='#ffd23f';x.beginPath();x.arc(tx(c.x),tz(c.z),4,0,2*PI);x.fill()}});
  RAID.forEach(r=>{if(r.hp>0){x.fillStyle=r.agg?'#ff3b30':'#a63b2e';x.beginPath();x.arc(tx(r.x),tz(r.z),r.agg?5:3.5,0,2*PI);x.fill()}});
- STALL.forEach(s=>x.fillText('🛒',tx(s.x),tz(s.z)));
+ x.font='16px sans-serif';STALL.forEach(s=>x.fillText('🛒',tx(s.x),tz(s.z)));
  x.fillStyle='#fff';x.beginPath();x.arc(110,110,6,0,2*PI);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(110,110);x.lineTo(110+Math.sin(P.yaw)*20,110-Math.cos(P.yaw)*20);x.stroke();x.restore()}
-function finish(why){if(G.over)return;G.over=true;G.run=false;G.locked=99;$('az').style.display='none';
+function finish(why){if(G.over)return;G.over=true;G.run=false;G.locked=99;$('az').style.display='none';$('pray').style.display='none';
  const s=G.st,tot=s.prayed+s.missed,net=G.good-G.bad;
  const ok=s.civKill===0&&net>=30&&(tot===0||s.prayed/Math.max(1,tot)>=.6);
  const lst=G.deeds.slice(-14).reverse().map(d=>'<div class="sm" style="text-align:right">'+d+'</div>').join('');
@@ -243,8 +321,8 @@ function finish(why){if(G.over)return;G.over=true;G.run=false;G.locked=99;$('az'
  '<p>نمازیں: '+s.prayed+' ادا / '+s.missed+' قضا<br>مدد: '+s.help+' — ایماندار تجارت: '+s.honest+' — حلال کام: '+s.work+' — صدقہ: '+s.sadaqah+'<br>دھوکہ: '+s.cheat+' — سود: '+s.riba+' — چوری: '+s.theft+' — بے گناہ قتل: '+s.civKill+'<br><b>نیکی '+G.good+' — گناہ '+G.bad+'</b></p>'+lst+
  '<p class="sm">یہ صرف کھیل کا علامتی نتیجہ ہے، حقیقی فیصلہ صرف اللہ کے ہاتھ میں ہے۔</p><button onclick="location.reload()">دوبارہ کھیلیں</button>';$('end').style.display='flex'}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(G.run&&!G.over){tick(dt);frame++;if(frame%4===0){upd();mini()}}renderer.render(scene,camera);requestAnimationFrame(loop)}
-$('go').onclick=()=>{$('start').style.display='none';G.run=true;beep(300,.1,.05);toast('🌅 فجر کی اذان جلد ہوگی۔ مسجد 🕌 کی طرف جائیں (نقشے میں دیکھیں)');last=performance.now()};
+$('go').onclick=()=>{$('start').style.display='none';G.run=true;beep(300,.1,.05);toast('🌅 فجر کی اذان جلد ہوگی۔ نقشے کے بیچ میں بڑی مسجد 🕌 کی طرف جائیں');last=performance.now()};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-window.G=G;window.P=P;window.CIV=CIV;window.RAID=RAID;window.MOS=MOS;window.fire=fire;window.act=act;window.tick=tick;window.finish=finish;window.sadaqah=sadaqah;window.upd=upd;window.market=market;window.ctx=ctx;
+window.G=G;window.P=P;window.CIV=CIV;window.RAID=RAID;window.MOS=MOS;window.fire=fire;window.act=act;window.tick=tick;window.finish=finish;window.sadaqah=sadaqah;window.upd=upd;window.market=market;window.ctx=ctx;window.inMosque=inMosque;window.PRAYER_T=PRAYER_T;
 upd();mini();requestAnimationFrame(loop);
 </script></body></html>
